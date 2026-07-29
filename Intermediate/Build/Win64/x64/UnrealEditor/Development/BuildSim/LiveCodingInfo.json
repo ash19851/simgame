@@ -1,0 +1,45 @@
+{
+	"RemapUnityFiles": 
+	{
+		"Module.BuildSim.cpp.obj": [
+			"ABeltRenderer.gen.cpp.obj",
+			"ABuildingActor.gen.cpp.obj",
+			"ABuildingRenderer.gen.cpp.obj",
+			"ABuildSimPlayerController.gen.cpp.obj",
+			"ASimTestRig.gen.cpp.obj",
+			"BuildSim.init.gen.cpp.obj",
+			"SimTypes.gen.cpp.obj",
+			"UBuildingDataAsset.gen.cpp.obj",
+			"UBuildingSubsystem.gen.cpp.obj",
+			"UEconomySubsystem.gen.cpp.obj",
+			"UItemDataAsset.gen.cpp.obj",
+			"ULogisticsSubsystem.gen.cpp.obj",
+			"UPlacementComponent.gen.cpp.obj",
+			"URecipeDataAsset.gen.cpp.obj",
+			"USimBindingComponent.gen.cpp.obj",
+			"USimContentRegistry.gen.cpp.obj",
+			"USimRootSubsystem.gen.cpp.obj",
+			"USimSaveGame.gen.cpp.obj",
+			"PerModuleInline.gen.cpp.obj",
+			"ABeltRenderer.cpp.obj",
+			"ABuildingActor.cpp.obj",
+			"ABuildingRenderer.cpp.obj",
+			"ASimTestRig.cpp.obj",
+			"BuildSim.cpp.obj",
+			"ABuildSimPlayerController.cpp.obj",
+			"UPlacementComponent.cpp.obj",
+			"UBuildingDataAsset.cpp.obj",
+			"UItemDataAsset.cpp.obj",
+			"URecipeDataAsset.cpp.obj",
+			"FSimConsole.cpp.obj",
+			"SimGameplayTags.cpp.obj",
+			"UBuildingSubsystem.cpp.obj",
+			"UEconomySubsystem.cpp.obj",
+			"ULogisticsSubsystem.cpp.obj",
+			"USimBindingComponent.cpp.obj",
+			"USimContentRegistry.cpp.obj",
+			"USimRootSubsystem.cpp.obj",
+			"USimSaveGame.cpp.obj"
+		]
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "Games",
+	"Description": "Building/sim framework skeleton (C++ authoritative sim layer)",
+	"Modules": [
+		{
+			"Name": "BuildSim",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

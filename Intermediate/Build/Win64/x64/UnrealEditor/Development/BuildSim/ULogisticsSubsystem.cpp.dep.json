@@ -1,0 +1,28 @@
+{
+    "Version": "1.2",
+    "Data": {
+        "Source": "g:\\gamepro\\two\\source\\buildsim\\private\\sim\\ulogisticssubsystem.cpp",
+        "ProvidedModule": "",
+        "PCH": "g:\\gamepro\\two\\intermediate\\build\\win64\\x64\\buildsimeditor\\development\\unrealed\\sharedpch.unrealed.project.valapi.valexpapi.cpp20.h.pch",
+        "Includes": [
+            "g:\\gamepro\\two\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\buildsim\\definitions.buildsim.h",
+            "g:\\gamepro\\two\\source\\buildsim\\public\\sim\\ulogisticssubsystem.h",
+            "g:\\gamepro\\two\\source\\buildsim\\public\\sim\\simtypes.h",
+            "d:\\unrealengine\\ue_5.8\\engine\\source\\runtime\\gameplaytags\\classes\\gameplaytagcontainer.h",
+            "d:\\unrealengine\\ue_5.8\\engine\\source\\runtime\\core\\public\\misc\\comparisonutility.h",
+            "d:\\unrealengine\\ue_5.8\\engine\\intermediate\\build\\win64\\unrealeditor\\inc\\gameplaytags\\uht\\gameplaytagcontainer.generated.h",
+            "g:\\gamepro\\two\\intermediate\\build\\win64\\unrealeditor\\inc\\buildsim\\uht\\simtypes.generated.h",
+            "g:\\gamepro\\two\\intermediate\\build\\win64\\unrealeditor\\inc\\buildsim\\uht\\ulogisticssubsystem.generated.h",
+            "g:\\gamepro\\two\\source\\buildsim\\public\\sim\\ubuildingsubsystem.h",
+            "g:\\gamepro\\two\\intermediate\\build\\win64\\unrealeditor\\inc\\buildsim\\uht\\ubuildingsubsystem.generated.h",
+            "g:\\gamepro\\two\\source\\buildsim\\public\\sim\\ueconomysubsystem.h",
+            "g:\\gamepro\\two\\intermediate\\build\\win64\\unrealeditor\\inc\\buildsim\\uht\\ueconomysubsystem.generated.h",
+            "g:\\gamepro\\two\\source\\buildsim\\public\\sim\\data\\ubuildingdataasset.h",
+            "g:\\gamepro\\two\\source\\buildsim\\public\\sim\\data\\urecipedataasset.h",
+            "g:\\gamepro\\two\\intermediate\\build\\win64\\unrealeditor\\inc\\buildsim\\uht\\urecipedataasset.generated.h",
+            "g:\\gamepro\\two\\intermediate\\build\\win64\\unrealeditor\\inc\\buildsim\\uht\\ubuildingdataasset.generated.h"
+        ],
+        "ImportedModules": [],
+        "ImportedHeaderUnits": []
+    }
+}

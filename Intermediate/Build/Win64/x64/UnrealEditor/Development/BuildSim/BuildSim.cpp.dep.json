@@ -1,0 +1,19 @@
+{
+    "Version": "1.2",
+    "Data": {
+        "Source": "g:\\gamepro\\two\\source\\buildsim\\private\\buildsim.cpp",
+        "ProvidedModule": "",
+        "PCH": "g:\\gamepro\\two\\intermediate\\build\\win64\\x64\\buildsimeditor\\development\\unrealed\\sharedpch.unrealed.project.valapi.valexpapi.cpp20.h.pch",
+        "Includes": [
+            "g:\\gamepro\\two\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\buildsim\\definitions.buildsim.h",
+            "g:\\gamepro\\two\\source\\buildsim\\public\\buildsim.h",
+            "g:\\gamepro\\two\\source\\buildsim\\public\\sim\\fsimconsole.h",
+            "g:\\gamepro\\two\\source\\buildsim\\public\\sim\\simgameplaytags.h",
+            "d:\\unrealengine\\ue_5.8\\engine\\source\\runtime\\gameplaytags\\classes\\gameplaytagcontainer.h",
+            "d:\\unrealengine\\ue_5.8\\engine\\source\\runtime\\core\\public\\misc\\comparisonutility.h",
+            "d:\\unrealengine\\ue_5.8\\engine\\intermediate\\build\\win64\\unrealeditor\\inc\\gameplaytags\\uht\\gameplaytagcontainer.generated.h"
+        ],
+        "ImportedModules": [],
+        "ImportedHeaderUnits": []
+    }
+}

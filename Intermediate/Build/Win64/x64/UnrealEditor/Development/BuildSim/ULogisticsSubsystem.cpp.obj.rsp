@@ -1,0 +1,14 @@
+"G:/gamepro/two/Source/BuildSim/Private/Sim/ULogisticsSubsystem.cpp"
+@"G:/gamepro/two/Intermediate/Build/Win64/x64/UnrealEditor/Development/BuildSim/BuildSim.Shared.rsp"
+/FI"G:/gamepro/two/Intermediate/Build/Win64/x64/BuildSimEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h"
+/FI"G:/gamepro/two/Intermediate/Build/Win64/x64/UnrealEditor/Development/BuildSim/Definitions.BuildSim.h"
+/Yu"G:/gamepro/two/Intermediate/Build/Win64/x64/BuildSimEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h"
+/Fp"G:/gamepro/two/Intermediate/Build/Win64/x64/BuildSimEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h.pch"
+/Fo"G:/gamepro/two/Intermediate/Build/Win64/x64/UnrealEditor/Development/BuildSim/ULogisticsSubsystem.cpp.obj"
+/experimental:log "G:/gamepro/two/Intermediate/Build/Win64/x64/UnrealEditor/Development/BuildSim/ULogisticsSubsystem.cpp.sarif"
+/sourceDependencies "G:/gamepro/two/Intermediate/Build/Win64/x64/UnrealEditor/Development/BuildSim/ULogisticsSubsystem.cpp.dep.json"
+/nologo
+/TP
+/GR-
+/std:c++20
+/wd5054

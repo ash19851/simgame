@@ -1,0 +1,8 @@
+{
+	"SourceFiles": [
+		"G:\\gamepro\\two\\Source\\BuildSim\\BuildSim.Build.cs",
+		"G:\\gamepro\\two\\Source\\BuildSim.Target.cs",
+		"G:\\gamepro\\two\\Source\\BuildSimEditor.Target.cs"
+	],
+	"EngineVersion": "5.8.0"
+}

@@ -1,0 +1,14 @@
+{
+	"Targets": [
+		{
+			"Name": "BuildSim",
+			"Path": "..\\Source\\BuildSim.Target.cs",
+			"Type": "Game"
+		},
+		{
+			"Name": "BuildSimEditor",
+			"Path": "..\\Source\\BuildSimEditor.Target.cs",
+			"Type": "Editor"
+		}
+	]
+}
