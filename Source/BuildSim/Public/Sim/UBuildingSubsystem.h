@@ -32,7 +32,12 @@ public:
 	virtual void Deinitialize() override;
 	//~
 
-	/** Places a building of the given type at Position. Returns its id. */
+	/**
+	 * Places a building of the given type. Position is snapped to the nearest
+	 * grid point (footprint center aligned) and Rotation is quantized to the
+	 * nearest of 0/90/180/270. Returns the new id, or INDEX_NONE if the
+	 * footprint overlaps an existing building.
+	 */
 	UFUNCTION(BlueprintCallable, Category = Sim)
 	int32 Place(FGameplayTag Type, FVector2D Position, float Rotation = 0.f);
 
@@ -48,8 +53,33 @@ public:
 	const FBuildingInstance* Find(int32 Id) const;
 	FBuildingInstance*       FindMut(int32 Id);
 
-	/** Returns true if Position is free within the given radius. */
-	bool IsLocationFree(FVector2D Position, float Radius, int32 IgnoreId = INDEX_NONE) const;
+	/** Snaps a world position to the nearest grid point (USimRootSubsystem::GridCellSize multiples). */
+	static FVector2D SnapToGrid(FVector2D Position);
+
+	/** Snaps a rotation to the nearest of 0/90/180/270 degrees (range [0,360)). */
+	static float QuantizeRotation(float Rotation);
+
+	/** Half extent (in world units) of a rotated footprint, for AABB occupancy tests. */
+	static FVector2D GetFootprintHalfExtent(FIntPoint FootprintCells, float Rotation);
+
+	/** Returns true if no existing building's footprint AABB overlaps this one (touching edges allowed). */
+	bool IsFootprintFree(FVector2D Position, FIntPoint FootprintCells, float Rotation, int32 IgnoreId = INDEX_NONE) const;
+
+	/**
+	 * World-space input port of the building. Default rule: midpoint of the
+	 * west footprint edge, rotated with the building's Rotation; a def can
+	 * override via InputPortLocal. Returns ZeroVector for an invalid id.
+	 */
+	UFUNCTION(BlueprintPure, Category = Sim)
+	FVector2D GetInputPortWorld(int32 Id) const;
+
+	/**
+	 * World-space output port of the building. Default rule: midpoint of the
+	 * east footprint edge, rotated with the building's Rotation; a def can
+	 * override via OutputPortLocal. Returns ZeroVector for an invalid id.
+	 */
+	UFUNCTION(BlueprintPure, Category = Sim)
+	FVector2D GetOutputPortWorld(int32 Id) const;
 
 	/** Queries buildings whose footprint overlaps the circle. */
 	void QueryRadius(FVector2D Center, float Radius, TArray<int32>& OutIds) const;
@@ -71,6 +101,14 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = Sim) int32 Count() const { return Buildings.Num(); }
 
+	/**
+	 * Monotonic version of the building data, bumped on Place/Remove/load/
+	 * clear. Renderers compare it against their cached value instead of the
+	 * raw count so content changes (e.g. load with equal counts) are seen.
+	 */
+	UFUNCTION(BlueprintPure, Category = Sim)
+	int32 GetDataVersion() const { return DataVersion; }
+
 	UPROPERTY(BlueprintAssignable, Category = Sim) FOnBuildingPlaced OnPlaced;
 	UPROPERTY(BlueprintAssignable, Category = Sim) FOnBuildingRemoved OnRemoved;
 
@@ -84,13 +122,20 @@ protected:
 	void RebuildIndex();
 
 private:
+	/** Shared port math for Get{Input,Output}PortWorld. */
+	FVector2D ComputePortWorld(const FBuildingInstance& B, bool bInput) const;
+
+	/** Bumped on every data mutation; see GetDataVersion. */
+	int32 DataVersion = 0;
+
 	TArray<FBuildingInstance> Buildings;
 	TMap<int32, int32>       BuildingIndexMap;  // Id -> array index
 	int32                    NextId = 0;
 
-	// uniform grid for spatial queries: cell -> building ids
+	// uniform grid for spatial queries: cell -> building ids (bucketed by
+	// building center; unrelated to the placement grid, hence the name)
 	TMap<FIntPoint, TArray<int32>> SpatialGrid;
-	float GridCellSize = 256.f;
+	float SpatialCellSize = 256.f;
 
 	mutable TMap<FGameplayTag, const UBuildingDataAsset*> DefCache;
 

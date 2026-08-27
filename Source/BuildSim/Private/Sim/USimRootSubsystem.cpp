@@ -2,6 +2,7 @@
 #include "Sim/UBuildingSubsystem.h"
 #include "Sim/UEconomySubsystem.h"
 #include "Sim/ULogisticsSubsystem.h"
+#include "Sim/UProgressionSubsystem.h"
 #include "Sim/USimSaveGame.h"
 
 #include "Engine/GameInstance.h"
@@ -18,8 +19,9 @@ void USimRootSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Buildings  = Collection.InitializeDependency<UBuildingSubsystem>();
 	Economy    = Collection.InitializeDependency<UEconomySubsystem>();
 	Logistics  = Collection.InitializeDependency<ULogisticsSubsystem>();
+	Progression = Collection.InitializeDependency<UProgressionSubsystem>();
 
-	check(Buildings && Economy && Logistics);
+	check(Buildings && Economy && Logistics && Progression);
 
 	bInitialized = true;
 	bIsTicking = true;
@@ -77,8 +79,9 @@ void USimRootSubsystem::StepSimulation(float Dt)
 {
 	SimTime += Dt;
 
-	if (Economy)   Economy->Tick(Dt);
-	if (Logistics) Logistics->Tick(Dt);
+	if (Economy)     Economy->Tick(Dt);
+	if (Logistics)   Logistics->Tick(Dt);
+	if (Progression) Progression->Tick(Dt);
 }
 
 void USimRootSubsystem::StepOnce()

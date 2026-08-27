@@ -3,6 +3,9 @@
 UBuildingDataAsset::UBuildingDataAsset()
 {
 	Radius = 64.f;
+	FootprintCells = FIntPoint(1, 1);
+	InputPortLocal = FVector2D(-1.f, -1.f);
+	OutputPortLocal = FVector2D(-1.f, -1.f);
 	bAutoAssignFirstRecipe = false;
 	bIsBelt = false;
 	bIsSplitter = false;

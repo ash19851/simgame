@@ -27,9 +27,39 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Building, meta = (Categories = "Building"))
 	FGameplayTag ContainerCategory;
 
-	/** Footprint radius used by the spatial index and placement checks. */
+	/**
+	 * Deprecated, kept for compatibility: the spatial index and picking still
+	 * use this circumscribed-circle radius. Placement occupancy is decided by
+	 * FootprintCells instead (grid-aligned AABB test).
+	 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Building, meta = (ClampMin = "1"))
 	float Radius = 64.f;
+
+	/** Footprint size in grid cells (USimRootSubsystem::GridCellSize per cell). Miner/Belt/Splitter = 1x1, Factory/Sink = 2x2. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Building)
+	FIntPoint FootprintCells = FIntPoint(1, 1);
+
+	//--------------------------------------------------------------------------
+	// Ports
+	//--------------------------------------------------------------------------
+
+	/**
+	 * Optional input port override, in CELL units relative to the footprint
+	 * center (e.g. (-0.5, 0) = west edge midpoint of a 1x1 footprint). The
+	 * value is multiplied by USimRootSubsystem::GridCellSize, rotated with the
+	 * building's Rotation (0/90/180/270) and added to Position to get the
+	 * world port. Exactly (-1, -1) means "not set" -> the default rule
+	 * applies (input = midpoint of the west footprint edge).
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Building)
+	FVector2D InputPortLocal = FVector2D(-1.f, -1.f);
+
+	/**
+	 * Optional output port override, same semantics as InputPortLocal.
+	 * Default rule when unset (-1,-1): midpoint of the east footprint edge.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Building)
+	FVector2D OutputPortLocal = FVector2D(-1.f, -1.f);
 
 	/** Mesh spawned for the visual representation. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Building)

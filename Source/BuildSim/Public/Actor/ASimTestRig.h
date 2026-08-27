@@ -31,6 +31,19 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Sim|Test")
 	void RunFlowTest();
 
+	/** Builds a multi-material demo: Iron Miner + Copper Miner -> two
+	 *  smelters -> gear factory (iron + copper ingot inputs) -> Sink.
+	 *  Shows recipe assignment (SetRecipe) and the reserved-input rule. */
+	UFUNCTION(BlueprintCallable, Category = "Sim|Test")
+	void RunMultiMatTest();
+
+	/** Builds the full phase-9 parts chain: ores -> ingots -> plates/screws/
+	 *  wire/gears -> circuit boards -> controllers -> Sink. The sink is
+	 *  milestone-isolated (bCountsTowardMilestones=false), so the run never
+	 *  advances progression. */
+	UFUNCTION(BlueprintCallable, Category = "Sim|Test")
+	void RunFullChainTest();
+
 protected:
 	virtual void BeginPlay() override;
 

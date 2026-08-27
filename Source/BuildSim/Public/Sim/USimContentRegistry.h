@@ -5,6 +5,7 @@
 #include "GameplayTagContainer.h"
 #include "Sim/Data/UBuildingDataAsset.h"
 #include "Sim/Data/URecipeDataAsset.h"
+#include "Sim/Data/UMilestoneDataAsset.h"
 #include "USimContentRegistry.generated.h"
 
 /**
@@ -42,6 +43,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = Sim)
 	void RegisterRecipe(URecipeDataAsset* Def);
 
+	/** Adds a milestone def (GC rooting here; tracking lives in UProgressionSubsystem). */
+	UFUNCTION(BlueprintCallable, Category = Sim)
+	void RegisterMilestone(UMilestoneDataAsset* Def);
+
 	/**
 	 * Ensures the skeleton's synthetic defaults (miner/belt/factory/splitter/
 	 * sink + smelt recipe) are registered with both this registry (for GC
@@ -60,9 +65,13 @@ public:
 	/** All registered recipe defs, indexed by tag. */
 	const TMap<FGameplayTag, TObjectPtr<URecipeDataAsset>>& GetRecipes() const { return RecipeDefs; }
 
+	/** All registered milestone defs, indexed by tag. */
+	const TMap<FGameplayTag, TObjectPtr<UMilestoneDataAsset>>& GetMilestones() const { return MilestoneDefs; }
+
 private:
 	UPROPERTY() TMap<FGameplayTag, TObjectPtr<UBuildingDataAsset>> BuildingDefs;
 	UPROPERTY() TMap<FGameplayTag, TObjectPtr<URecipeDataAsset>>  RecipeDefs;
+	UPROPERTY() TMap<FGameplayTag, TObjectPtr<UMilestoneDataAsset>> MilestoneDefs;
 
 	/** The singleton instance, kept alive for the process lifetime. */
 	static TObjectPtr<USimContentRegistry> Instance;

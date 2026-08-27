@@ -27,9 +27,18 @@ public:
 	// Items
 	static FGameplayTag Item_Ore_Iron();
 	static FGameplayTag Item_Ingot_Iron();
+	static FGameplayTag Item_Ore_Copper();
+	static FGameplayTag Item_Ingot_Copper();
+	static FGameplayTag Item_Part_Gear();
+	static FGameplayTag Item_Part_Plate();
+	static FGameplayTag Item_Part_Screw();
+	static FGameplayTag Item_Part_Wire();
+	static FGameplayTag Item_Part_Circuit();
+	static FGameplayTag Item_Part_Controller();
 
 	// Buildings
 	static FGameplayTag Building_Miner();
+	static FGameplayTag Building_MinerCopper();
 	static FGameplayTag Building_Belt();
 	static FGameplayTag Building_Factory();
 	static FGameplayTag Building_Splitter();
@@ -37,4 +46,19 @@ public:
 
 	// Recipes
 	static FGameplayTag Recipe_SmeltIron();
+	static FGameplayTag Recipe_SmeltCopper();
+	static FGameplayTag Recipe_MakeGear();
+	static FGameplayTag Recipe_RollPlate();
+	static FGameplayTag Recipe_TwistScrew();
+	static FGameplayTag Recipe_DrawWire();
+	static FGameplayTag Recipe_PrintCircuit();
+	static FGameplayTag Recipe_AssembleController();
+
+	// Milestones
+	static FGameplayTag Milestone_IronAge();
+	static FGameplayTag Milestone_CopperAge();
+	static FGameplayTag Milestone_GearWorks();
+	static FGameplayTag Milestone_PartsShop();
+	static FGameplayTag Milestone_Electronics();
+	static FGameplayTag Milestone_Automation();
 };

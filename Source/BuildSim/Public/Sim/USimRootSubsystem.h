@@ -8,6 +8,7 @@
 class UBuildingSubsystem;
 class UEconomySubsystem;
 class ULogisticsSubsystem;
+class UProgressionSubsystem;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSimSpeedChanged, float, NewSpeed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnSimTicked);
@@ -56,6 +57,9 @@ public:
 	ULogisticsSubsystem* GetLogistics() const { return Logistics; }
 
 	UFUNCTION(BlueprintPure, Category = Sim)
+	UProgressionSubsystem* GetProgression() const { return Progression; }
+
+	UFUNCTION(BlueprintPure, Category = Sim)
 	static USimRootSubsystem* Get(const UObject* WorldContext);
 
 	/** Advances the simulation by one SimDt. Useful for debugging/testing. */
@@ -81,12 +85,16 @@ public:
 	static constexpr float SimDt = 1.f / SimTickRate;   // 0.1s per step
 	static constexpr int32  MaxStepsPerFrame = 32;      // anti spiral-of-death clamp
 
+	/** World grid cell size every building footprint snaps to (in uu). */
+	static constexpr float GridCellSize = 128.f;
+
 protected:
 	void StepSimulation(float Dt);
 
 	UPROPERTY(Transient) UBuildingSubsystem*  Buildings = nullptr;
 	UPROPERTY(Transient) UEconomySubsystem*  Economy = nullptr;
 	UPROPERTY(Transient) ULogisticsSubsystem* Logistics = nullptr;
+	UPROPERTY(Transient) UProgressionSubsystem* Progression = nullptr;
 
 private:
 	// scheduler state

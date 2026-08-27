@@ -41,8 +41,9 @@ protected:
 	void TickMiner(FBuildingInstance& B, float Dt, const UBuildingDataAsset* Def);
 	void TickFactory(FBuildingInstance& B, float Dt, const UBuildingDataAsset* Def);
 
-	/** Flush buffered output onto outgoing belts. */
-	void DischargeToBelts(FBuildingInstance& B);
+	/** Flush buffered output onto outgoing belts. Recipe inputs are kept for
+	 *  the building's own next cycle (only discharged when no recipe is set). */
+	void DischargeToBelts(FBuildingInstance& B, const UBuildingDataAsset* Def);
 
 	UPROPERTY(Transient) UBuildingSubsystem*  Buildings = nullptr;
 	UPROPERTY(Transient) ULogisticsSubsystem* Logistics = nullptr;

@@ -1,6 +1,5 @@
 #include "Actor/ABeltRenderer.h"
 #include "Sim/USimRootSubsystem.h"
-#include "Sim/UBuildingSubsystem.h"
 #include "Sim/ULogisticsSubsystem.h"
 #include "Sim/SimTypes.h"
 
@@ -8,6 +7,16 @@
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/GameInstance.h"
+
+// Belt body dimensions (uu). The engine cube is 100 units per axis, so scale
+// factors divide by 100.
+namespace
+{
+	constexpr float BeltBodyWidth = 32.f;
+	constexpr float BeltBodyThickness = 6.f;
+	constexpr float BeltBodyCenterZ = 4.f;
+	constexpr float ItemZ = 16.f;
+}
 
 ABeltRenderer::ABeltRenderer()
 {
@@ -37,7 +46,6 @@ void ABeltRenderer::BeginPlay()
 			Sim = GI->GetSubsystem<USimRootSubsystem>();
 			if (Sim)
 			{
-				Buildings = Sim->GetBuildings();
 				Logistics = Sim->GetLogistics();
 			}
 		}
@@ -69,13 +77,70 @@ UInstancedStaticMeshComponent* ABeltRenderer::GetISMFor(FName ItemTagName)
 	return ISM;
 }
 
+UInstancedStaticMeshComponent* ABeltRenderer::EnsureBeltBodyISM()
+{
+	if (BeltBodyISM) return BeltBodyISM;
+	if (!DefaultMesh) return nullptr;
+
+	BeltBodyISM = NewObject<UInstancedStaticMeshComponent>(this);
+	BeltBodyISM->SetupAttachment(GetRootComponent());
+	BeltBodyISM->RegisterComponent();
+	BeltBodyISM->SetStaticMesh(DefaultMesh);
+	// Same rule as GetISMFor: keep the component at unit scale; per-segment
+	// stretch is baked into each instance transform.
+	return BeltBodyISM;
+}
+
+void ABeltRenderer::RebuildBeltBodies()
+{
+	UInstancedStaticMeshComponent* ISM = EnsureBeltBodyISM();
+	if (!ISM) return;
+
+	ISM->ClearInstances();
+
+	TArray<FTransform> Pending;
+	for (const FLink& L : Logistics->GetLinks())
+	{
+		const FBeltState* Belt = Logistics->FindBelt(L.From, L.To);
+		if (!Belt || Belt->Path.Num() < 2) continue;
+
+		for (int32 i = 1; i < Belt->Path.Num(); ++i)
+		{
+			const FVector2D A = Belt->Path[i - 1];
+			const FVector2D B = Belt->Path[i];
+			const FVector2D Seg = B - A;
+			const float SegLen = Seg.Size();
+			if (SegLen <= KINDA_SMALL_NUMBER) continue;  // degenerate segment
+
+			const FVector2D Mid = (A + B) * 0.5f;
+			// Yaw around +Z so local +X points along the segment.
+			const float YawRad = FMath::Atan2(Seg.Y, Seg.X);
+			const FQuat Rot(FVector::UpVector, YawRad);
+
+			// Stretch local X to the segment length; fixed width/thickness.
+			const FVector Scale(SegLen / 100.f, BeltBodyWidth / 100.f, BeltBodyThickness / 100.f);
+			Pending.Add(FTransform(Rot, FVector(Mid.X, Mid.Y, BeltBodyCenterZ), Scale));
+		}
+	}
+
+	ISM->AddInstances(Pending, true);  // true = world space
+}
+
 void ABeltRenderer::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	if (!Logistics || !Buildings) return;
+	if (!Logistics) return;
 
-	// First, clear every ISM. We rebuild transforms from scratch each frame;
+	// Belt bodies depend only on the link set; rebuild when it changes.
+	const int32 LinksVersion = Logistics->GetLinksVersion();
+	if (LinksVersion != LastLinksVersion)
+	{
+		LastLinksVersion = LinksVersion;
+		RebuildBeltBodies();
+	}
+
+	// Items: clear every ISM. We rebuild transforms from scratch each frame;
 	// the item count is small enough that this is cheaper than diffing.
 	for (TPair<FName, UInstancedStaticMeshComponent*>& KVP : IsmsByItem)
 	{
@@ -85,44 +150,18 @@ void ABeltRenderer::Tick(float DeltaSeconds)
 	// Per-ISMs accumulators (rebuild in batch for speed).
 	TMap<FName, TArray<FTransform>> Pending;
 
-	static bool bOneTimeDiag = true;
+	// Visual size equals the simulated item size so on-screen gaps match the
+	// sim's spacing exactly (cube mesh is 100 units per axis).
+	const FVector ItemScale(ULogisticsSubsystem::BeltItemSize / 100.f);
 
-	Logistics->ForEachItemWorld([&](int32 FromId, int32 ToId, float Length,
+	Logistics->ForEachItemWorld([&](int32 FromId, int32 ToId, const FBeltState& Belt,
 	                                FGameplayTag ItemTag, float Distance)
 	{
-		const FBuildingInstance* A = Buildings->Find(FromId);
-		const FBuildingInstance* B = Buildings->Find(ToId);
-		if (!A || !B) return;
-
-		const float Alpha = (Length > KINDA_SMALL_NUMBER) ? (Distance / Length) : 0.f;
-
-		const FVector2D Dir = (B->Position - A->Position).GetSafeNormal();
-		const FVector2D Start = A->Position + Dir * A->Radius;
-		const FVector2D End   = B->Position - Dir * B->Radius;
-		const FVector2D Pos2D = FMath::Lerp(Start, End, FMath::Clamp(Alpha, 0.f, 1.f));
-		const FVector WorldPos(Pos2D.X, Pos2D.Y, 48.f);
-
-		// Bake the item visual size into the instance transform. Cube mesh is
-		// 100 units; 0.08 scale -> 8 unit items, small enough to read as dots.
-		FTransform T(FQuat::Identity, WorldPos, FVector(0.08f));
-
-		if (bOneTimeDiag)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("DIAG item: A(%f,%f) B(%f,%f) L=%f D=%f alpha=%f -> world(%f,%f,%f)"),
-				A->Position.X, A->Position.Y, B->Position.X, B->Position.Y,
-				Length, Distance, Alpha, WorldPos.X, WorldPos.Y, WorldPos.Z);
-		}
-
-		Pending.FindOrAdd(ItemTag.GetTagName()).Add(T);
+		// Distance->world mapping is owned by the sim; never derive it here.
+		const FVector2D Pos2D = Logistics->EvalBeltPosition(Belt, Distance);
+		const FVector WorldPos(Pos2D.X, Pos2D.Y, ItemZ);
+		Pending.FindOrAdd(ItemTag.GetTagName()).Add(FTransform(FQuat::Identity, WorldPos, ItemScale));
 	});
-
-	if (bOneTimeDiag)
-	{
-		bOneTimeDiag = false;
-		UE_LOG(LogTemp, Warning, TEXT("DIAG BeltRenderer actor location=%s root transform=%s"),
-			*GetActorLocation().ToString(),
-			*GetRootComponent()->GetComponentTransform().ToString());
-	}
 
 	for (const auto& KVP : Pending)
 	{

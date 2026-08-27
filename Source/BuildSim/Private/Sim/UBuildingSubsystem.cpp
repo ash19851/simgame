@@ -2,11 +2,36 @@
 #include "Sim/Data/UBuildingDataAsset.h"
 #include "Sim/Data/URecipeDataAsset.h"
 #include "Sim/ULogisticsSubsystem.h"
+#include "Sim/USimRootSubsystem.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Engine/AssetManager.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBuildings, Log, All);
+
+namespace
+{
+	/** Sentinel stored on defs meaning "no port override" (see UBuildingDataAsset). */
+	const FVector2D UnsetPortLocal(-1.f, -1.f);
+
+	/**
+	 * Rotates a 2D offset by a quantized yaw (0/90/180/270). Matches UE yaw
+	 * semantics: successive +90 steps map +X -> +Y -> -X -> -Y. Exact axis
+	 * swaps, no trig drift.
+	 */
+	FVector2D RotateOffsetByYaw(FVector2D Offset, float Rotation)
+	{
+		float Norm = FMath::Fmod(Rotation, 360.f);
+		if (Norm < 0.f) Norm += 360.f;
+		switch (FMath::RoundToInt32(Norm / 90.f) % 4)
+		{
+			case 1:  return FVector2D(-Offset.Y,  Offset.X);
+			case 2:  return FVector2D(-Offset.X, -Offset.Y);
+			case 3:  return FVector2D( Offset.Y, -Offset.X);
+			default: return Offset;
+		}
+	}
+}
 
 void UBuildingSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -82,7 +107,12 @@ int32 UBuildingSubsystem::Place(FGameplayTag Type, FVector2D Position, float Rot
 		return INDEX_NONE;
 	}
 
-	if (!IsLocationFree(Position, Def->Radius))
+	// Grid placement: snap the footprint center to the grid, quantize the
+	// rotation to 90-degree steps, then reject footprint AABB overlaps.
+	const FVector2D SnappedPos = SnapToGrid(Position);
+	const float SnappedRot = QuantizeRotation(Rotation);
+
+	if (!IsFootprintFree(SnappedPos, Def->FootprintCells, SnappedRot))
 	{
 		UE_LOG(LogBuildings, Verbose, TEXT("Place: location occupied for %s"), *Type.ToString());
 		return INDEX_NONE;
@@ -91,8 +121,8 @@ int32 UBuildingSubsystem::Place(FGameplayTag Type, FVector2D Position, float Rot
 	FBuildingInstance B;
 	B.Id       = NextId++;
 	B.Type     = Type;
-	B.Position = Position;
-	B.Rotation = Rotation;
+	B.Position = SnappedPos;
+	B.Rotation = SnappedRot;
 	B.Radius   = Def->Radius;
 
 	// Auto-assign recipe if requested.
@@ -106,12 +136,13 @@ int32 UBuildingSubsystem::Place(FGameplayTag Type, FVector2D Position, float Rot
 	BuildingIndexMap.Add(Buildings[NewIdx].Id, NewIdx);
 
 	// spatial grid insert
-	const FIntPoint Cell(Position.X / GridCellSize, Position.Y / GridCellSize);
+	const FIntPoint Cell(SnappedPos.X / SpatialCellSize, SnappedPos.Y / SpatialCellSize);
 	SpatialGrid.FindOrAdd(Cell).Add(Buildings[NewIdx].Id);
 
-	UE_LOG(LogBuildings, Log, TEXT("Placed building %d (%s) at (%.0f, %.0f)"),
-		Buildings[NewIdx].Id, *Type.ToString(), Position.X, Position.Y);
+	UE_LOG(LogBuildings, Log, TEXT("Placed building %d (%s) at (%.0f, %.0f) rot %.0f"),
+		Buildings[NewIdx].Id, *Type.ToString(), SnappedPos.X, SnappedPos.Y, SnappedRot);
 
+	++DataVersion;
 	OnPlaced.Broadcast(Buildings[NewIdx].Id, Type);
 	return Buildings[NewIdx].Id;
 }
@@ -130,7 +161,7 @@ bool UBuildingSubsystem::Remove(int32 Id)
 	}
 
 	// remove from spatial grid
-	const FIntPoint Cell(Buildings[Idx].Position.X / GridCellSize, Buildings[Idx].Position.Y / GridCellSize);
+	const FIntPoint Cell(Buildings[Idx].Position.X / SpatialCellSize, Buildings[Idx].Position.Y / SpatialCellSize);
 	if (TArray<int32>* Bucket = SpatialGrid.Find(Cell))
 	{
 		Bucket->RemoveSingle(Id);
@@ -146,6 +177,7 @@ bool UBuildingSubsystem::Remove(int32 Id)
 	}
 	BuildingIndexMap.Remove(Id);
 
+	++DataVersion;
 	OnRemoved.Broadcast(Id);
 	UE_LOG(LogBuildings, Log, TEXT("Removed building %d"), Id);
 	return true;
@@ -177,30 +209,111 @@ FBuildingInstance* UBuildingSubsystem::FindMut(int32 Id)
 	return Idx ? &Buildings[*Idx] : nullptr;
 }
 
-bool UBuildingSubsystem::IsLocationFree(FVector2D Position, float Radius, int32 IgnoreId) const
+FVector2D UBuildingSubsystem::SnapToGrid(FVector2D Position)
 {
-	TArray<int32> Nearby;
-	QueryRadius(Position, Radius + 1.f, Nearby);
-	for (int32 Other : Nearby)
+	const float CS = USimRootSubsystem::GridCellSize;
+	return FVector2D(
+		FMath::RoundToFloat(Position.X / CS) * CS,
+		FMath::RoundToFloat(Position.Y / CS) * CS);
+}
+
+float UBuildingSubsystem::QuantizeRotation(float Rotation)
+{
+	float Norm = FMath::Fmod(Rotation, 360.f);
+	if (Norm < 0.f) Norm += 360.f;
+	const float Quantized = FMath::RoundToFloat(Norm / 90.f) * 90.f;
+	return FMath::Fmod(Quantized, 360.f);  // maps a wrapped 360 back to 0
+}
+
+FVector2D UBuildingSubsystem::GetFootprintHalfExtent(FIntPoint FootprintCells, float Rotation)
+{
+	const int32 CellsX = FMath::Max(1, FootprintCells.X);
+	const int32 CellsY = FMath::Max(1, FootprintCells.Y);
+	float Norm = FMath::Fmod(Rotation, 360.f);
+	if (Norm < 0.f) Norm += 360.f;
+	// Rotation is quantized to 90-degree steps; odd steps swap the axes.
+	const bool bSwapAxes = (FMath::RoundToInt32(Norm / 90.f) % 2) == 1;
+	const float CS = USimRootSubsystem::GridCellSize;
+	return FVector2D(
+		(bSwapAxes ? CellsY : CellsX) * CS * 0.5f,
+		(bSwapAxes ? CellsX : CellsY) * CS * 0.5f);
+}
+
+bool UBuildingSubsystem::IsFootprintFree(FVector2D Position, FIntPoint FootprintCells, float Rotation, int32 IgnoreId) const
+{
+	const FVector2D HalfExtent = GetFootprintHalfExtent(FootprintCells, Rotation);
+	const FVector2D Min = Position - HalfExtent;
+	const FVector2D Max = Position + HalfExtent;
+
+	// Linear scan: every footprint is an axis-aligned box on a shared lattice,
+	// so AABB overlap is exact per-cell occupancy (touching edges are allowed).
+	// The spatial hash only knows center cells, so it cannot answer region
+	// queries directly; skeleton-scale building counts make the scan cheap.
+	for (const FBuildingInstance& B : Buildings)
 	{
-		if (Other == IgnoreId) continue;
-		if (const FBuildingInstance* B = Find(Other))
+		if (B.Id == IgnoreId) continue;
+
+		FIntPoint OtherCells(1, 1);
+		if (const UBuildingDataAsset* OtherDef = FindDefinition(B.Type))
 		{
-			const float Dist = FVector2D::Distance(Position, B->Position);
-			if (Dist < (Radius + B->Radius))
-			{
-				return false;
-			}
+			OtherCells = OtherDef->FootprintCells;
+		}
+		const FVector2D OtherHalf = GetFootprintHalfExtent(OtherCells, B.Rotation);
+		const FVector2D OtherMin = B.Position - OtherHalf;
+		const FVector2D OtherMax = B.Position + OtherHalf;
+
+		if (Min.X < OtherMax.X && Max.X > OtherMin.X &&
+			Min.Y < OtherMax.Y && Max.Y > OtherMin.Y)
+		{
+			return false;
 		}
 	}
 	return true;
 }
 
+FVector2D UBuildingSubsystem::ComputePortWorld(const FBuildingInstance& B, bool bInput) const
+{
+	FIntPoint Cells(1, 1);
+	FVector2D OverrideLocal = UnsetPortLocal;
+	if (const UBuildingDataAsset* Def = FindDefinition(B.Type))
+	{
+		Cells = Def->FootprintCells;
+		OverrideLocal = bInput ? Def->InputPortLocal : Def->OutputPortLocal;
+	}
+
+	// Local offset in world units relative to the footprint center, BEFORE
+	// rotation. GetFootprintHalfExtent is called with rotation 0 on purpose:
+	// we need the unrotated half extent; the offset itself is rotated below.
+	FVector2D LocalOffset;
+	if (OverrideLocal != UnsetPortLocal)
+	{
+		LocalOffset = OverrideLocal * USimRootSubsystem::GridCellSize;
+	}
+	else
+	{
+		const float HalfX = GetFootprintHalfExtent(Cells, 0.f).X;
+		LocalOffset = bInput ? FVector2D(-HalfX, 0.f) : FVector2D(HalfX, 0.f);
+	}
+	return B.Position + RotateOffsetByYaw(LocalOffset, B.Rotation);
+}
+
+FVector2D UBuildingSubsystem::GetInputPortWorld(int32 Id) const
+{
+	const FBuildingInstance* B = Find(Id);
+	return B ? ComputePortWorld(*B, true) : FVector2D::ZeroVector;
+}
+
+FVector2D UBuildingSubsystem::GetOutputPortWorld(int32 Id) const
+{
+	const FBuildingInstance* B = Find(Id);
+	return B ? ComputePortWorld(*B, false) : FVector2D::ZeroVector;
+}
+
 void UBuildingSubsystem::QueryRadius(FVector2D Center, float Radius, TArray<int32>& OutIds) const
 {
 	OutIds.Reset();
-	const int32 Reach = FMath::CeilToInt(Radius / GridCellSize);
-	const FIntPoint OriginCell(Center.X / GridCellSize, Center.Y / GridCellSize);
+	const int32 Reach = FMath::CeilToInt(Radius / SpatialCellSize);
+	const FIntPoint OriginCell(Center.X / SpatialCellSize, Center.Y / SpatialCellSize);
 
 	for (int32 dy = -Reach; dy <= Reach; ++dy)
 	{
@@ -222,7 +335,7 @@ void UBuildingSubsystem::RebuildIndex()
 	{
 		BuildingIndexMap.Add(Buildings[i].Id, i);
 
-		const FIntPoint Cell(Buildings[i].Position.X / GridCellSize, Buildings[i].Position.Y / GridCellSize);
+		const FIntPoint Cell(Buildings[i].Position.X / SpatialCellSize, Buildings[i].Position.Y / SpatialCellSize);
 		SpatialGrid.FindOrAdd(Cell).Add(Buildings[i].Id);
 	}
 }
@@ -240,6 +353,7 @@ void UBuildingSubsystem::GatherSaveData(TArray<FBuildingSaveData>& OutBuildings,
 		S.Progress  = B.Progress;
 		S.bCrafting = B.bCrafting;
 		S.Buffer    = B.Buffer;
+		S.bCountsTowardMilestones = B.bCountsTowardMilestones;
 	}
 
 	if (const ULogisticsSubsystem* Log = GetGameInstance()->GetSubsystem<ULogisticsSubsystem>())
@@ -261,9 +375,10 @@ void UBuildingSubsystem::LoadFromSaveData(const TArray<FBuildingSaveData>& InBui
 		B.RecipeId = S.RecipeId;
 		B.Position = S.Position;
 		B.Rotation = S.Rotation;
-		B.Progress = S.Progress;
+		B.Progress  = S.Progress;
 		B.bCrafting = S.bCrafting;
 		B.Buffer    = S.Buffer;
+		B.bCountsTowardMilestones = S.bCountsTowardMilestones;
 
 		if (const UBuildingDataAsset* Def = FindDefinition(B.Type))
 		{
@@ -277,6 +392,8 @@ void UBuildingSubsystem::LoadFromSaveData(const TArray<FBuildingSaveData>& InBui
 	{
 		Log->RestoreLinks(InLinks);
 	}
+
+	++DataVersion;
 }
 
 void UBuildingSubsystem::ClearAll()
@@ -285,4 +402,6 @@ void UBuildingSubsystem::ClearAll()
 	BuildingIndexMap.Reset();
 	SpatialGrid.Reset();
 	NextId = 0;
+
+	++DataVersion;
 }

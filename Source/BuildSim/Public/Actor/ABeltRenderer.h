@@ -10,19 +10,23 @@ class ULogisticsSubsystem;
 class USimRootSubsystem;
 
 /**
- * Renders every item on every belt as an instanced mesh.
+ * Renders every belt and every item on every belt as instanced meshes.
  *
- * Strategy: one InstancedStaticMeshComponent per item tag. Each frame we walk
- * the logistics subsystem, map every belt item into world space using the
- * belt's From/To building positions, and rebuild the instance transforms.
+ * Belt bodies: one shared InstancedStaticMeshComponent holds one stretched
+ * cube per Path segment (long = segment length, rotated along the segment).
+ * Bodies are rebuilt only when the logistics link set changes, detected via
+ * ULogisticsSubsystem::GetLinksVersion().
+ *
+ * Items: one InstancedStaticMeshComponent per item tag. Each frame we walk
+ * the logistics subsystem and map every item to world space via
+ * EvalBeltPosition — the sim's single distance->world mapping — then rebuild
+ * the instance transforms. Item visual size equals BeltItemSize so on-screen
+ * spacing matches the simulated gap exactly.
  *
  * Because all items of a given type share a single ISM, we render tens of
- * thousands of items in essentially one draw call per type — this is the only
- * sane way to visualize belt flow at factory scale.
- *
- * The mesh defaults to a small cube; for a real game you'd swap to an item-
- * specific mesh per tag. This actor is presentation-only — it never writes
- * back into the simulation.
+ * thousands of items in essentially one draw call per type. The mesh is the
+ * engine cube in this skeleton; swap per-tag meshes in a real game. This
+ * actor is presentation-only — it never writes back into the simulation.
  */
 UCLASS()
 class ABeltRenderer : public AActor
@@ -41,13 +45,24 @@ private:
 	/** Returns (or lazily creates) the ISM for a given item tag (by name). */
 	UInstancedStaticMeshComponent* GetISMFor(FName ItemTagName);
 
+	/** Returns (or lazily creates) the shared belt-body ISM. */
+	UInstancedStaticMeshComponent* EnsureBeltBodyISM();
+
+	/** Rebuilds belt-body instances from every belt's current Path. */
+	void RebuildBeltBodies();
+
 	UPROPERTY(Transient) USimRootSubsystem* Sim = nullptr;
-	UPROPERTY(Transient) UBuildingSubsystem* Buildings = nullptr;
 	UPROPERTY(Transient) ULogisticsSubsystem* Logistics = nullptr;
 
 	/** ISMs keyed by the item tag's represented FGameplayTag's runtime name. */
 	UPROPERTY(Transient) TMap<FName, UInstancedStaticMeshComponent*> IsmsByItem;
 
-	/** Shared cube mesh used for every item type in this skeleton. */
+	/** Single ISM for all belt-body segments (shared cube mesh). */
+	UPROPERTY(Transient) UInstancedStaticMeshComponent* BeltBodyISM = nullptr;
+
+	/** Cached link-set version; belt bodies rebuild when it changes. */
+	int32 LastLinksVersion = INDEX_NONE;
+
+	/** Shared cube mesh used for bodies and items in this skeleton. */
 	UPROPERTY(Transient) UStaticMesh* DefaultMesh = nullptr;
 };

@@ -23,4 +23,8 @@ public:
 	UPROPERTY(SaveGame) TArray<FBuildingSaveData> Buildings;
 	UPROPERTY(SaveGame) TArray<FLink> Links;
 	UPROPERTY(SaveGame) TArray<FBeltSaveData> Belts;
+
+	//~ Progression (milestones unlock sets are recomputed from these on load)
+	UPROPERTY(SaveGame) TArray<FGameplayTag> CompletedMilestones;
+	UPROPERTY(SaveGame) bool bUnlockedAll = false;
 };

@@ -70,6 +70,8 @@ struct FBuildingSaveData
 	UPROPERTY(SaveGame) float Progress = 0.f;
 	UPROPERTY(SaveGame) bool bCrafting = false;
 	UPROPERTY(SaveGame) TMap<FGameplayTag, int32> Buffer;
+	/** Milestone isolation flag; see FBuildingInstance::bCountsTowardMilestones. */
+	UPROPERTY(SaveGame) bool bCountsTowardMilestones = true;
 };
 
 /**
@@ -93,6 +95,13 @@ struct FBuildingInstance
 
 	// Combined input/output buffer keyed by item tag.
 	TMap<FGameplayTag, int32> Buffer;
+
+	/**
+	 * Whether items sunk by this building count toward milestone delivery
+	 * totals. Test rigs set false on their sinks so test runs never advance
+	 * milestones (progress stays clean for the player).
+	 */
+	bool bCountsTowardMilestones = true;
 
 	//--------------------------------------------------------------------------
 	// Splitter / Merger state (ignored unless the building def is a splitter).
@@ -151,12 +160,18 @@ struct FBeltItemSave
  */
 struct FBeltState
 {
-	/** Total belt length in world units. */
+	/** Total belt length in world units (arc length of Path). */
 	float Length = 256.f;
 	/** Per-second speed of items on this belt. */
 	float Speed = 200.f;
-	/** Min gap kept between items (their bounding size). */
-	float ItemSize = 16.f;
+	/** Min gap kept between items (their bounding size). Keep in sync with ULogisticsSubsystem::BeltItemSize. */
+	float ItemSize = 24.f;
+	/**
+	 * World-space polyline from the source's output port to the target's
+	 * input port (port -> waypoints -> port). Saved in FBeltSaveData and
+	 * restored on load; only old saves rebuild it from building geometry.
+	 */
+	TArray<FVector2D> Path;
 	/** Items, head-first (descending Distance). */
 	TArray<FBeltItem> Items;
 
@@ -172,6 +187,9 @@ struct FBeltSaveData
 	UPROPERTY(SaveGame) int32 BeltId = INDEX_NONE;
 	UPROPERTY(SaveGame) float Length = 256.f;
 	UPROPERTY(SaveGame) float Speed = 200.f;
-	UPROPERTY(SaveGame) float ItemSize = 16.f;
+	/** Keep in sync with ULogisticsSubsystem::BeltItemSize. */
+	UPROPERTY(SaveGame) float ItemSize = 24.f;
+	/** World-space polyline (port -> waypoints -> port). Old saves have none — rebuilt as a straight line on load. */
+	UPROPERTY(SaveGame) TArray<FVector2D> Path;
 	UPROPERTY(SaveGame) TArray<FBeltItemSave> Items;
 };

@@ -19,14 +19,31 @@ void UEconomySubsystem::Deinitialize()
 }
 
 /** Attempts to flush a building's buffer onto its outgoing belts. */
-void UEconomySubsystem::DischargeToBelts(FBuildingInstance& B)
+void UEconomySubsystem::DischargeToBelts(FBuildingInstance& B, const UBuildingDataAsset* Def)
 {
 	if (!Logistics) return;
+
+	// Factories with an assigned recipe keep their INPUTS for their own next
+	// cycle — pushing them downstream would starve the crafter (and made the
+	// multi-material gear line impossible). Miners/no-recipe buildings have
+	// no reserved items and discharge everything.
+	const URecipeDataAsset* Recipe = nullptr;
+	if (Def && Def->Recipes.Num() > 0 && B.RecipeId != INDEX_NONE && B.RecipeId < Def->Recipes.Num())
+	{
+		Recipe = Def->Recipes[B.RecipeId].Get();
+	}
+
 	// Snapshot keys so we can mutate the buffer while iterating.
 	TArray<FGameplayTag> Keys;
 	B.Buffer.GenerateKeyArray(Keys);
 	for (const FGameplayTag& Item : Keys)
 	{
+		if (Recipe && Recipe->Inputs.ContainsByPredicate(
+			[&Item](const FItemStack& In) { return In.Item == Item; }))
+		{
+			continue;  // reserved as recipe input
+		}
+
 		int32 Count = B.Buffer[Item];
 		if (Count <= 0) continue;
 		const int32 Pushed = Logistics->PushItems(B.Id, Item, Count);
@@ -95,7 +112,7 @@ void UEconomySubsystem::Tick(float Dt)
 		// Push any buffered output onto outgoing belts. With continuous belts,
 		// a building's buffer is a transient holding area: produced items
 		// belong on the belt, not in the building.
-		DischargeToBelts(B);
+		DischargeToBelts(B, Def);
 	}
 }
 
