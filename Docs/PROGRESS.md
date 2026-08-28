@@ -43,6 +43,7 @@
 | 19 | HUD/工具栏（规格 SPEC-HUD.md)：常驻工具栏行（fixed-key 调试文本，当前项【】高亮，Select* 统一 RefreshToolbar；无 UMG)；连线/拆除模式进入 toast（中文） | ✅ 编译+回归 10/10;PIE 点验待人工 |
 | 20 | 动画第一波（规格 SPEC-Animations.md)：矿机图标持续脉动（1.2Hz±6uu)、工厂仅 bCrafting 时脉动（每帧直读，1 帧延迟内停启）；带箭头速度对齐模拟带速（BeltSpeedUU=200uu/s → Panner -6.25 格/s，箭头与物品严格同速）；拆除碎屑/冒烟后置 | ✅ 编译+回归 10/10;PIE 点验待人工 |
 | 21 | 音效/BGM（规格 SPEC-Audio.md):`Tools/gen_audio.py` 纯标准库合成 7 wav（放置/拆除/连线/配方/里程碑/胜利 + 24s 相位连续无缝 BGM);headless 导入 `/Game/Art/Audio/`(S_bgm looping=true)；事件点 PlaySound2D;pawn 挂 BGM AudioComponent(0.25) | ✅ 编译+回归 10/10;PIE 听感待人工 |
+| 22 | 正式地图 v1（规格 SPEC-FormalMap.md):`Content/Maps/SimMain.umap`（程序建图：万 uu 棋盘地面、太阳 15 强度+天光重捕获、PlayerStart、AMapBootstrap 矿簇落图）;GameDefaultMap/EditorStartupMap 指向它；OreField 优先读 bootstrap（无则回退代码表）；截图 rig 光照去重（世界有太阳不重复打光） | ✅ smoke 10/10 跑在 SimMain + 截图实测 |
 
 ## 关键架构决策（为什么这么做）
 
@@ -83,6 +84,8 @@
 - **SceneCapture 里材质时间冻结**：两张相隔 600 tick 的捕获逐字节一致（Panner 不走），别想用双帧截图测滚动方向；静态形状分析（apex 位置/离散度剖面）可测尖端朝向。
 - **矿斑"先画先得"的顺序坑**：矿团 AddBlob 互相覆盖时先画的类型锁定格子——rig 矿机位的矿团必须半径 1 且先于玩家矿簇生成（曾 (0,0) 铁矿被铜团抢走、(0,2) 又被铁团回抢，smoke 连挂两次才定位）。
 - **货币变现别吃 Sink buffer**：里程碑进度=buffer 现值，货币只能"伴随累计"（快照差分、只认正增量、读档重置基线）。
+- **unity 构建同名 static 冲突**：两个 .cpp 里文件级 `static` 同名函数在 unity 合编时撞车（C2084/C2264；合编名单随工作区变化）——共享小函数一律放 `inline` 头（PlayUiSound 已收进 `Sim/SimAudio.h`)。
+- **headless 建关卡三坑**:`spawn_actor_from_object` 对裸 StaticMesh 返回 None（按类 spawn 再设组件网格）；删掉的同路径关卡会让 NewLevel 失败（改用 load_level+清 actor 幂等）；裸图默认光照远暗于引擎模板（太阳要显式强度+天光 RecaptureSky)。
 - **显示名一律中文**（2026-08-28 用户要求）：建筑/配方/里程碑 DisplayName 在 USimContentRegistry.cpp（唯一来源）；物品中文名走 `USimContentRegistry::GetItemDisplayName(tag)`（悬停/sim.stats/sim.goals 统一调它，加新物品要同步加表）；toast 用中文。
 - `Interaction/USimBindingComponent.*` 是**已删除的废弃文件**，勿恢复；活版本在 `Sim/USimBindingComponent.h`。
 - `Binaries/`、`Intermediate/`、`DerivedDataCache/` 被提交在 git 里，工作区常驻噪音属正常。
@@ -102,6 +105,6 @@
 1. 读本文件 → 确认 git 状态
 2. 改了 C++:`cmd.exe /c "D:\glm\two\Intermediate\build_editor.bat"`（编辑器须关闭）
 3. 逻辑回归：`cmd.exe /c "D:\glm\two\Intermediate\smoke_headless.bat"` → 退出码 0 + `SMOKE: PASS (7/7)`
-4. 改了材质脚本/资产：先 `python3 Tools/gen_pixel_textures.py`（若改图标）再 `cmd.exe /c "D:\glm\two\Intermediate\make_pixel_assets.bat"`（编辑器须关闭）
+4. 改了材质脚本/资产：先 `python3 Tools/gen_pixel_textures.py`（若改图标）或 `python3 Tools/gen_audio.py`（若改音效）再 `cmd.exe /c "D:\glm\two\Intermediate\make_pixel_assets.bat"`；改了地图脚本：`cmd.exe /c "D:\glm\two\Intermediate\make_sim_map.bat"`（编辑器均须关闭）
 5. 视觉回归：`cmd.exe /c "D:\glm\two\Intermediate\smoke_shot.bat"` → 退出码 0 + 读 `Saved/Screenshots/SmokeShot.png`
 6. PIE 人工：先 `sim.play`；悬停/相机/热键/`sim.goals`

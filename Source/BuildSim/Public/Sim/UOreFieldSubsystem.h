@@ -4,17 +4,19 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "UOreFieldSubsystem.generated.h"
 
-/** What a placement-grid cell grounds: nothing / iron patch / copper patch. */
+/** What a placement-grid cell grounds: nothing / iron patch / copper patch.
+ *  Reflected so map-placed descriptors (FOreClusterDesc) can expose it. */
+UENUM(BlueprintType)
 enum class EOreType : uint8 { None, Iron, Copper };
 
 /**
  * Static ore-field map over the placement grid (cell = world position / 128,
  * i.e. one USimRootSubsystem::GridCellSize square).
  *
- * The layout is code-written and fully deterministic (no RNG), generated
- * lazily on first query so subsystem init stays cheap. The table covers the
- * test rigs (every rig miner sits on a matching patch) plus player-facing
- * clusters around the spawn point.
+ * Layout source: a map-placed AMapBootstrap's cluster array when the world
+ * has one (the formal map owns its layout), otherwise the deterministic code
+ * table below (no RNG; rigs and mapless worlds keep working). Generated
+ * lazily on first query so subsystem init stays cheap.
  *
  * v1: ore is infinite. TODO: per-cell depletion/reserves once miners have a
  * reason to relocate.

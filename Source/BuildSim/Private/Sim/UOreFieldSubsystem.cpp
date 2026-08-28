@@ -1,6 +1,9 @@
 #include "Sim/UOreFieldSubsystem.h"
-
 #include "Sim/USimRootSubsystem.h"
+#include "Interaction/AMapBootstrap.h"
+
+#include "Engine/World.h"
+#include "EngineUtils.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogOreField, Log, All);
 
@@ -58,25 +61,45 @@ void UOreFieldSubsystem::EnsureGenerated()
 	if (bGenerated) return;
 	bGenerated = true;
 
-	//--- rig coverage (cells = world/128) ---------------------------------
-	// Rig miner positions: iron miners at world (0,0) -> cell (0,0) in every
-	// scenario; copper miners at world (0,256) -> (0,2) (test3) and world
-	// (0,512) -> (0,4) (test4). Small blobs so the rigs sit on ore.
-	// ORDER MATTERS (first paint wins): the iron home cell must be painted
-	// before the copper blobs, whose radius-2 reach would otherwise claim it.
-	AddBlob(EOreType::Iron,   FIntPoint(0, 0), 1);
-	AddBlob(EOreType::Copper, FIntPoint(0, 2), 1);
-	AddBlob(EOreType::Copper, FIntPoint(0, 4), 1);
+	// A map-placed AMapBootstrap owns the layout (the formal map IS the data
+	// source); without one — rigs, mapless PIE — fall back to the code table
+	// below so nothing depends on a .umap existing.
+	bool bFromMap = false;
+	if (UWorld* World = GetWorld())
+	{
+		for (TActorIterator<AMapBootstrap> It(World); It; ++It)
+		{
+			for (const FOreClusterDesc& C : It->OreClusters)
+			{
+				AddBlob(C.Type, C.CenterCell, C.Radius);
+			}
+			bFromMap = true;
+			break;
+		}
+	}
 
-	//--- player-facing clusters near spawn (centers within +-1500uu) ------
-	// Two iron and three copper veins, radius 3-5 cells, so expansion from
-	// the spawn area has both resources within reach.
-	AddBlob(EOreType::Iron,   FIntPoint(8, -6),  4);
-	AddBlob(EOreType::Iron,   FIntPoint(-9, 5),  4);
-	AddBlob(EOreType::Copper, FIntPoint(-8, -7), 4);
-	AddBlob(EOreType::Copper, FIntPoint(8, 7),   4);
-	AddBlob(EOreType::Copper, FIntPoint(4, -10), 3);
+	if (!bFromMap)
+	{
+		//--- rig coverage (cells = world/128) ---------------------------------
+		// Rig miner positions: iron miners at world (0,0) -> cell (0,0) in every
+		// scenario; copper miners at world (0,256) -> (0,2) (test3) and world
+		// (0,512) -> (0,4) (test4). Small blobs so the rigs sit on ore.
+		// ORDER MATTERS (first paint wins): the iron home cell must be painted
+		// before the copper blobs, whose radius-2 reach would otherwise claim it.
+		AddBlob(EOreType::Iron,   FIntPoint(0, 0), 1);
+		AddBlob(EOreType::Copper, FIntPoint(0, 2), 1);
+		AddBlob(EOreType::Copper, FIntPoint(0, 4), 1);
 
-	UE_LOG(LogOreField, Log, TEXT("ore field generated: %d iron cells, %d copper cells"),
-		IronCells.Num(), CopperCells.Num());
+		//--- player-facing clusters near spawn (centers within +-1500uu) ------
+		// Two iron and three copper veins, radius 3-5 cells, so expansion from
+		// the spawn area has both resources within reach.
+		AddBlob(EOreType::Iron,   FIntPoint(8, -6),  4);
+		AddBlob(EOreType::Iron,   FIntPoint(-9, 5),  4);
+		AddBlob(EOreType::Copper, FIntPoint(-8, -7), 4);
+		AddBlob(EOreType::Copper, FIntPoint(8, 7),   4);
+		AddBlob(EOreType::Copper, FIntPoint(4, -10), 3);
+	}
+
+	UE_LOG(LogOreField, Log, TEXT("ore field generated from %s: %d iron cells, %d copper cells"),
+		bFromMap ? TEXT("map") : TEXT("code"), IronCells.Num(), CopperCells.Num());
 }

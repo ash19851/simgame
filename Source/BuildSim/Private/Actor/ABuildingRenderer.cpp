@@ -11,8 +11,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Materials/MaterialInterface.h"
-#include "Sound/SoundWave.h"
-#include "Kismet/GameplayStatics.h"
+#include "Sim/SimAudio.h"
 
 namespace
 {
@@ -20,39 +19,6 @@ namespace
 	// crafting. Z = BaseZ + sin(t * 2pi * f) * A.
 	constexpr float IconPulseFreqHz = 1.2f;
 	constexpr float IconPulseAmpUU = 6.f;
-}
-
-/** Plays a one-shot 2D ui sound from /Game/Art/Audio/S_<Name> (phase 21).
- *  Static-cached LoadObject; a missing asset warns once and stays silent
- *  (same pattern as the MIC loaders). */
-static void PlayUiSound(UObject* WorldContext, const TCHAR* Name)
-{
-	static TMap<FName, USoundWave*> Cache;
-	const FName Key(Name);
-	USoundWave* Snd = nullptr;
-	if (USoundWave** Cached = Cache.Find(Key))
-	{
-		Snd = *Cached;
-	}
-	else
-	{
-		Snd = LoadObject<USoundWave>(nullptr,
-			*FString::Printf(TEXT("/Game/Art/Audio/S_%s.S_%s"), Name, Name));
-		Cache.Add(Key, Snd);
-		if (!Snd)
-		{
-			static bool bWarned = false;
-			if (!bWarned)
-			{
-				bWarned = true;
-				UE_LOG(LogTemp, Warning, TEXT("S_%s not found — ui sounds disabled"), Name);
-			}
-		}
-	}
-	if (Snd)
-	{
-		UGameplayStatics::PlaySound2D(WorldContext, Snd);
-	}
 }
 
 ABuildingRenderer::ABuildingRenderer()

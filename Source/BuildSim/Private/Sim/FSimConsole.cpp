@@ -943,12 +943,29 @@ static bool CaptureSmokeShot(bool bAllPassed, bool bQuit)
 	Cap->RegisterComponent();
 	Cap->SetWorldTransform(Cam->GetComponentTransform());
 
-	// The empty headless world has no sun/sky at all, and every building uses a
-	// LIT material (black without light). Bring our own lighting, attached to
-	// the rig actor (root already set above) so one Destroy() cleans up the rig.
-	ADirectionalLight* Sun = GWorld->SpawnActor<ADirectionalLight>(ADirectionalLight::StaticClass(),
-		Center + FVector(0.f, 0.f, 4096.f), FRotator(-50.f, -35.f, 0.f), SP);
-	ASkyLight* Sky = GWorld->SpawnActor<ASkyLight>(ASkyLight::StaticClass(), Center, FRotator::ZeroRotator, SP);
+	// Lighting: the empty headless world has no sun/sky at all, and every
+	// building uses a LIT material (black without light). Bring our own —
+	// but only when the world doesn't already carry one: on the formal map
+	// (SimMain) the level has its own DirectionalLight/SkyLight, and a second
+	// sun would mean twin shadows. Attach spawned lights to the rig actor
+	// (root already set above) so one Destroy() cleans them up; map-owned
+	// lights stay in the level, and the shot's lighting then matches PIE.
+	bool bHasSun = false;
+	for (TActorIterator<ADirectionalLight> SunIt(GWorld); SunIt; ++SunIt) { bHasSun = true; break; }
+	bool bHasSky = false;
+	for (TActorIterator<ASkyLight> SkyIt(GWorld); SkyIt; ++SkyIt) { bHasSky = true; break; }
+
+	ADirectionalLight* Sun = nullptr;
+	if (!bHasSun)
+	{
+		Sun = GWorld->SpawnActor<ADirectionalLight>(ADirectionalLight::StaticClass(),
+			Center + FVector(0.f, 0.f, 4096.f), FRotator(-50.f, -35.f, 0.f), SP);
+	}
+	ASkyLight* Sky = nullptr;
+	if (!bHasSky)
+	{
+		Sky = GWorld->SpawnActor<ASkyLight>(ASkyLight::StaticClass(), Center, FRotator::ZeroRotator, SP);
+	}
 	if (Sun)
 	{
 		Sun->AttachToActor(ShotActor, FAttachmentTransformRules::KeepWorldTransform);
@@ -961,6 +978,8 @@ static bool CaptureSmokeShot(bool bAllPassed, bool bQuit)
 			SkyComp->RecaptureSky();
 		}
 	}
+	UE_LOG(LogSimSmoke, Log, TEXT("[SMOKE] shot: lighting from %s"),
+		(bHasSun || bHasSky) ? TEXT("map") : TEXT("spawned rig lights"));
 
 	UTextureRenderTarget2D* RT = NewObject<UTextureRenderTarget2D>();
 	RT->InitCustomFormat(1280, 720, PF_B8G8R8A8, /*bInForceLinearGamma=*/true);
