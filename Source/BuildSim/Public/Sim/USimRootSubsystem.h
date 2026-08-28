@@ -9,6 +9,8 @@ class UBuildingSubsystem;
 class UEconomySubsystem;
 class ULogisticsSubsystem;
 class UProgressionSubsystem;
+class UCurrencySubsystem;
+class UOreFieldSubsystem;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSimSpeedChanged, float, NewSpeed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnSimTicked);
@@ -60,6 +62,12 @@ public:
 	UProgressionSubsystem* GetProgression() const { return Progression; }
 
 	UFUNCTION(BlueprintPure, Category = Sim)
+	UCurrencySubsystem* GetCurrency() const { return Currency; }
+
+	UFUNCTION(BlueprintPure, Category = Sim)
+	UOreFieldSubsystem* GetOreField() const { return OreField; }
+
+	UFUNCTION(BlueprintPure, Category = Sim)
 	static USimRootSubsystem* Get(const UObject* WorldContext);
 
 	/** Advances the simulation by one SimDt. Useful for debugging/testing. */
@@ -95,6 +103,8 @@ protected:
 	UPROPERTY(Transient) UEconomySubsystem*  Economy = nullptr;
 	UPROPERTY(Transient) ULogisticsSubsystem* Logistics = nullptr;
 	UPROPERTY(Transient) UProgressionSubsystem* Progression = nullptr;
+	UPROPERTY(Transient) UCurrencySubsystem* Currency = nullptr;
+	UPROPERTY(Transient) UOreFieldSubsystem* OreField = nullptr;
 
 private:
 	// scheduler state

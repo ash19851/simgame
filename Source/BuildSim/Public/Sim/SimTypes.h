@@ -162,7 +162,9 @@ struct FBeltState
 {
 	/** Total belt length in world units (arc length of Path). */
 	float Length = 256.f;
-	/** Per-second speed of items on this belt. */
+	/** Per-second speed of items on this belt. Initialized from
+	 *  ULogisticsSubsystem::BeltSpeedUU (the authoritative constant); the
+	 *  default here only covers pre-initialization states. */
 	float Speed = 200.f;
 	/** Min gap kept between items (their bounding size). Keep in sync with ULogisticsSubsystem::BeltItemSize. */
 	float ItemSize = 24.f;

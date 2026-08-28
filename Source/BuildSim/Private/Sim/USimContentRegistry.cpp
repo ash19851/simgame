@@ -53,7 +53,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	UBuildingDataAsset* Miner = NewObject<UBuildingDataAsset>(GetTransientPackage(), TEXT("Synth_Miner"));
 	Miner->BuildingTag = FSimGameplayTags::Building_Miner();
-	Miner->DisplayName = FText::FromString(TEXT("Iron Miner"));
+	Miner->DisplayName = FText::FromString(TEXT("铁矿机"));
 	Miner->Radius = 96.f;
 	Miner->FootprintCells = FIntPoint(1, 1);
 	Miner->MinedItem = FSimGameplayTags::Item_Ore_Iron();
@@ -63,7 +63,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	UBuildingDataAsset* Belt = NewObject<UBuildingDataAsset>(GetTransientPackage(), TEXT("Synth_Belt"));
 	Belt->BuildingTag = FSimGameplayTags::Building_Belt();
-	Belt->DisplayName = FText::FromString(TEXT("Conveyor Belt"));
+	Belt->DisplayName = FText::FromString(TEXT("传送带"));
 	Belt->Radius = 48.f;
 	Belt->FootprintCells = FIntPoint(1, 1);
 	Belt->bIsBelt = true;
@@ -71,7 +71,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	UBuildingDataAsset* CopperMiner = NewObject<UBuildingDataAsset>(GetTransientPackage(), TEXT("Synth_MinerCopper"));
 	CopperMiner->BuildingTag = FSimGameplayTags::Building_MinerCopper();
-	CopperMiner->DisplayName = FText::FromString(TEXT("Copper Miner"));
+	CopperMiner->DisplayName = FText::FromString(TEXT("铜矿机"));
 	CopperMiner->Radius = 96.f;
 	CopperMiner->FootprintCells = FIntPoint(1, 1);
 	CopperMiner->MinedItem = FSimGameplayTags::Item_Ore_Copper();
@@ -81,7 +81,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	UBuildingDataAsset* Splitter = NewObject<UBuildingDataAsset>(GetTransientPackage(), TEXT("Synth_Splitter"));
 	Splitter->BuildingTag = FSimGameplayTags::Building_Splitter();
-	Splitter->DisplayName = FText::FromString(TEXT("Splitter"));
+	Splitter->DisplayName = FText::FromString(TEXT("分流器"));
 	Splitter->Radius = 64.f;
 	Splitter->FootprintCells = FIntPoint(1, 1);
 	Splitter->bIsSplitter = true;
@@ -89,14 +89,14 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	UBuildingDataAsset* Sink = NewObject<UBuildingDataAsset>(GetTransientPackage(), TEXT("Synth_Sink"));
 	Sink->BuildingTag = FSimGameplayTags::Building_Sink();
-	Sink->DisplayName = FText::FromString(TEXT("Sink"));
+	Sink->DisplayName = FText::FromString(TEXT("回收站"));
 	Sink->Radius = 64.f;
 	Sink->FootprintCells = FIntPoint(2, 2);
 	Sink->BufferCapacityPerItem = 1000000;
 
 	URecipeDataAsset* Smelt = NewObject<URecipeDataAsset>(GetTransientPackage(), TEXT("Synth_SmeltIron"));
 	Smelt->RecipeTag = FSimGameplayTags::Recipe_SmeltIron();
-	Smelt->DisplayName = FText::FromString(TEXT("Smelt Iron"));
+	Smelt->DisplayName = FText::FromString(TEXT("炼铁"));
 	FItemStack In; In.Item = FSimGameplayTags::Item_Ore_Iron(); In.Count = 1;
 	Smelt->Inputs.Add(In);
 	FRecipeOutput Out; Out.Item = FSimGameplayTags::Item_Ingot_Iron(); Out.Count = 1;
@@ -105,7 +105,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	URecipeDataAsset* SmeltCopper = NewObject<URecipeDataAsset>(GetTransientPackage(), TEXT("Synth_SmeltCopper"));
 	SmeltCopper->RecipeTag = FSimGameplayTags::Recipe_SmeltCopper();
-	SmeltCopper->DisplayName = FText::FromString(TEXT("Smelt Copper"));
+	SmeltCopper->DisplayName = FText::FromString(TEXT("炼铜"));
 	FItemStack CuIn; CuIn.Item = FSimGameplayTags::Item_Ore_Copper(); CuIn.Count = 1;
 	SmeltCopper->Inputs.Add(CuIn);
 	FRecipeOutput CuOut; CuOut.Item = FSimGameplayTags::Item_Ingot_Copper(); CuOut.Count = 1;
@@ -114,7 +114,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	URecipeDataAsset* MakeGear = NewObject<URecipeDataAsset>(GetTransientPackage(), TEXT("Synth_MakeGear"));
 	MakeGear->RecipeTag = FSimGameplayTags::Recipe_MakeGear();
-	MakeGear->DisplayName = FText::FromString(TEXT("Make Gear"));
+	MakeGear->DisplayName = FText::FromString(TEXT("齿轮加工"));
 	FItemStack GearInA; GearInA.Item = FSimGameplayTags::Item_Ingot_Iron(); GearInA.Count = 1;
 	FItemStack GearInB; GearInB.Item = FSimGameplayTags::Item_Ingot_Copper(); GearInB.Count = 1;
 	MakeGear->Inputs.Add(GearInA);
@@ -128,7 +128,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 	// by sim.test3 and must never change.
 	URecipeDataAsset* RollPlate = NewObject<URecipeDataAsset>(GetTransientPackage(), TEXT("Synth_RollPlate"));
 	RollPlate->RecipeTag = FSimGameplayTags::Recipe_RollPlate();
-	RollPlate->DisplayName = FText::FromString(TEXT("Roll Plate"));
+	RollPlate->DisplayName = FText::FromString(TEXT("轧制铁板"));
 	FItemStack PlateIn; PlateIn.Item = FSimGameplayTags::Item_Ingot_Iron(); PlateIn.Count = 1;
 	RollPlate->Inputs.Add(PlateIn);
 	FRecipeOutput PlateOut; PlateOut.Item = FSimGameplayTags::Item_Part_Plate(); PlateOut.Count = 1;
@@ -137,7 +137,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	URecipeDataAsset* TwistScrew = NewObject<URecipeDataAsset>(GetTransientPackage(), TEXT("Synth_TwistScrew"));
 	TwistScrew->RecipeTag = FSimGameplayTags::Recipe_TwistScrew();
-	TwistScrew->DisplayName = FText::FromString(TEXT("Twist Screw"));
+	TwistScrew->DisplayName = FText::FromString(TEXT("搓制螺丝"));
 	FItemStack ScrewIn; ScrewIn.Item = FSimGameplayTags::Item_Part_Plate(); ScrewIn.Count = 1;
 	TwistScrew->Inputs.Add(ScrewIn);
 	FRecipeOutput ScrewOut; ScrewOut.Item = FSimGameplayTags::Item_Part_Screw(); ScrewOut.Count = 2;
@@ -146,7 +146,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	URecipeDataAsset* DrawWire = NewObject<URecipeDataAsset>(GetTransientPackage(), TEXT("Synth_DrawWire"));
 	DrawWire->RecipeTag = FSimGameplayTags::Recipe_DrawWire();
-	DrawWire->DisplayName = FText::FromString(TEXT("Draw Wire"));
+	DrawWire->DisplayName = FText::FromString(TEXT("拉制铜线"));
 	FItemStack WireIn; WireIn.Item = FSimGameplayTags::Item_Ingot_Copper(); WireIn.Count = 1;
 	DrawWire->Inputs.Add(WireIn);
 	FRecipeOutput WireOut; WireOut.Item = FSimGameplayTags::Item_Part_Wire(); WireOut.Count = 2;
@@ -155,7 +155,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	URecipeDataAsset* PrintCircuit = NewObject<URecipeDataAsset>(GetTransientPackage(), TEXT("Synth_PrintCircuit"));
 	PrintCircuit->RecipeTag = FSimGameplayTags::Recipe_PrintCircuit();
-	PrintCircuit->DisplayName = FText::FromString(TEXT("Print Circuit"));
+	PrintCircuit->DisplayName = FText::FromString(TEXT("印刷电路板"));
 	FItemStack CircuitInA; CircuitInA.Item = FSimGameplayTags::Item_Part_Wire(); CircuitInA.Count = 2;
 	FItemStack CircuitInB; CircuitInB.Item = FSimGameplayTags::Item_Part_Plate(); CircuitInB.Count = 1;
 	PrintCircuit->Inputs.Add(CircuitInA);
@@ -166,7 +166,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	URecipeDataAsset* AssembleController = NewObject<URecipeDataAsset>(GetTransientPackage(), TEXT("Synth_AssembleController"));
 	AssembleController->RecipeTag = FSimGameplayTags::Recipe_AssembleController();
-	AssembleController->DisplayName = FText::FromString(TEXT("Assemble Controller"));
+	AssembleController->DisplayName = FText::FromString(TEXT("组装控制器"));
 	FItemStack CtrlInA; CtrlInA.Item = FSimGameplayTags::Item_Part_Circuit(); CtrlInA.Count = 1;
 	FItemStack CtrlInB; CtrlInB.Item = FSimGameplayTags::Item_Part_Gear(); CtrlInB.Count = 1;
 	FItemStack CtrlInC; CtrlInC.Item = FSimGameplayTags::Item_Part_Screw(); CtrlInC.Count = 4;
@@ -179,7 +179,7 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	UBuildingDataAsset* Factory = NewObject<UBuildingDataAsset>(GetTransientPackage(), TEXT("Synth_Factory"));
 	Factory->BuildingTag = FSimGameplayTags::Building_Factory();
-	Factory->DisplayName = FText::FromString(TEXT("Smelter"));
+	Factory->DisplayName = FText::FromString(TEXT("冶炼厂"));
 	Factory->Radius = 96.f;
 	Factory->FootprintCells = FIntPoint(2, 2);
 	Factory->BufferCapacityPerItem = 50;
@@ -225,8 +225,8 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 	// guarded by the per-subsystem FindDefinition check above.
 	UMilestoneDataAsset* IronAge = NewObject<UMilestoneDataAsset>(GetTransientPackage(), TEXT("Synth_Milestone_IronAge"));
 	IronAge->MilestoneTag = FSimGameplayTags::Milestone_IronAge();
-	IronAge->DisplayName = FText::FromString(TEXT("Iron Age"));
-	IronAge->Description = FText::FromString(TEXT("Deliver the first iron ingots to a sink"));
+	IronAge->DisplayName = FText::FromString(TEXT("铁器时代"));
+	IronAge->Description = FText::FromString(TEXT("把第一批铁锭送入回收站"));
 	FItemStack NeedIron; NeedIron.Item = FSimGameplayTags::Item_Ingot_Iron(); NeedIron.Count = 20;
 	IronAge->Requirements.Add(NeedIron);
 	IronAge->UnlockedBuildings.Add(FSimGameplayTags::Building_MinerCopper());
@@ -234,8 +234,8 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	UMilestoneDataAsset* CopperAge = NewObject<UMilestoneDataAsset>(GetTransientPackage(), TEXT("Synth_Milestone_CopperAge"));
 	CopperAge->MilestoneTag = FSimGameplayTags::Milestone_CopperAge();
-	CopperAge->DisplayName = FText::FromString(TEXT("Copper Age"));
-	CopperAge->Description = FText::FromString(TEXT("Deliver copper ingots to sinks"));
+	CopperAge->DisplayName = FText::FromString(TEXT("铜器时代"));
+	CopperAge->Description = FText::FromString(TEXT("把铜锭送入回收站"));
 	FItemStack NeedCopper; NeedCopper.Item = FSimGameplayTags::Item_Ingot_Copper(); NeedCopper.Count = 15;
 	CopperAge->Requirements.Add(NeedCopper);
 	CopperAge->UnlockedBuildings.Add(FSimGameplayTags::Building_Splitter());
@@ -243,8 +243,8 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	UMilestoneDataAsset* GearWorks = NewObject<UMilestoneDataAsset>(GetTransientPackage(), TEXT("Synth_Milestone_GearWorks"));
 	GearWorks->MilestoneTag = FSimGameplayTags::Milestone_GearWorks();
-	GearWorks->DisplayName = FText::FromString(TEXT("Gear Works"));
-	GearWorks->Description = FText::FromString(TEXT("Deliver gears to sinks"));
+	GearWorks->DisplayName = FText::FromString(TEXT("齿轮工坊"));
+	GearWorks->Description = FText::FromString(TEXT("把齿轮送入回收站"));
 	FItemStack NeedGear; NeedGear.Item = FSimGameplayTags::Item_Part_Gear(); NeedGear.Count = 10;
 	GearWorks->Requirements.Add(NeedGear);
 	GearWorks->UnlockedRecipes.Add(FSimGameplayTags::Recipe_RollPlate());
@@ -255,8 +255,8 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 	// victory milestone.
 	UMilestoneDataAsset* PartsShop = NewObject<UMilestoneDataAsset>(GetTransientPackage(), TEXT("Synth_Milestone_PartsShop"));
 	PartsShop->MilestoneTag = FSimGameplayTags::Milestone_PartsShop();
-	PartsShop->DisplayName = FText::FromString(TEXT("Parts Shop"));
-	PartsShop->Description = FText::FromString(TEXT("Deliver screws to sinks"));
+	PartsShop->DisplayName = FText::FromString(TEXT("零件工场"));
+	PartsShop->Description = FText::FromString(TEXT("把螺丝送入回收站"));
 	FItemStack NeedScrew; NeedScrew.Item = FSimGameplayTags::Item_Part_Screw(); NeedScrew.Count = 20;
 	PartsShop->Requirements.Add(NeedScrew);
 	PartsShop->UnlockedRecipes.Add(FSimGameplayTags::Recipe_DrawWire());
@@ -264,16 +264,16 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 
 	UMilestoneDataAsset* Electronics = NewObject<UMilestoneDataAsset>(GetTransientPackage(), TEXT("Synth_Milestone_Electronics"));
 	Electronics->MilestoneTag = FSimGameplayTags::Milestone_Electronics();
-	Electronics->DisplayName = FText::FromString(TEXT("Electronics"));
-	Electronics->Description = FText::FromString(TEXT("Deliver circuit boards to sinks"));
+	Electronics->DisplayName = FText::FromString(TEXT("电子时代"));
+	Electronics->Description = FText::FromString(TEXT("把电路板送入回收站"));
 	FItemStack NeedCircuit; NeedCircuit.Item = FSimGameplayTags::Item_Part_Circuit(); NeedCircuit.Count = 10;
 	Electronics->Requirements.Add(NeedCircuit);
 	Electronics->UnlockedRecipes.Add(FSimGameplayTags::Recipe_AssembleController());
 
 	UMilestoneDataAsset* Automation = NewObject<UMilestoneDataAsset>(GetTransientPackage(), TEXT("Synth_Milestone_Automation"));
 	Automation->MilestoneTag = FSimGameplayTags::Milestone_Automation();
-	Automation->DisplayName = FText::FromString(TEXT("Automation"));
-	Automation->Description = FText::FromString(TEXT("Deliver controllers to sinks — final victory"));
+	Automation->DisplayName = FText::FromString(TEXT("自动化"));
+	Automation->Description = FText::FromString(TEXT("把控制器送入回收站——最终胜利"));
 	FItemStack NeedController; NeedController.Item = FSimGameplayTags::Item_Part_Controller(); NeedController.Count = 5;
 	Automation->Requirements.Add(NeedController);
 	Automation->bIsFinalVictory = true;
@@ -298,4 +298,33 @@ void USimContentRegistry::EnsureSyntheticDefaults(UBuildingSubsystem* Buildings)
 			Progression->RegisterMilestone(Automation);
 		}
 	}
+}
+
+FString USimContentRegistry::GetItemDisplayName(FGameplayTag ItemTag)
+{
+	// UI-facing Chinese names for the content chain. Keep in sync with the
+	// recipes/milestones above; unknown tags degrade to the tag's last segment.
+	static const TMap<FString, FString> Names = {
+		{ TEXT("Item.Ore.Iron"),        TEXT("铁矿石") },
+		{ TEXT("Item.Ore.Copper"),      TEXT("铜矿石") },
+		{ TEXT("Item.Ingot.Iron"),      TEXT("铁锭") },
+		{ TEXT("Item.Ingot.Copper"),    TEXT("铜锭") },
+		{ TEXT("Item.Part.Plate"),      TEXT("铁板") },
+		{ TEXT("Item.Part.Screw"),      TEXT("螺丝") },
+		{ TEXT("Item.Part.Wire"),       TEXT("铜线") },
+		{ TEXT("Item.Part.Gear"),       TEXT("齿轮") },
+		{ TEXT("Item.Part.Circuit"),    TEXT("电路板") },
+		{ TEXT("Item.Part.Controller"), TEXT("控制器") },
+	};
+	if (const FString* Found = Names.Find(ItemTag.ToString()))
+	{
+		return *Found;
+	}
+	FString TagStr = ItemTag.ToString();
+	int32 DotPos = INDEX_NONE;
+	if (TagStr.FindLastChar(TEXT('.'), DotPos) && DotPos + 1 < TagStr.Len())
+	{
+		TagStr = TagStr.RightChop(DotPos + 1);
+	}
+	return TagStr;
 }

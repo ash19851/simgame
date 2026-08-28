@@ -65,4 +65,7 @@ private:
 
 	/** Shared cube mesh used for bodies and items in this skeleton. */
 	UPROPERTY(Transient) UStaticMesh* DefaultMesh = nullptr;
+
+	/** Flat quad mesh for belt-item icon sprites (faces +Z). */
+	UPROPERTY(Transient) UStaticMesh* PlaneMesh = nullptr;
 };

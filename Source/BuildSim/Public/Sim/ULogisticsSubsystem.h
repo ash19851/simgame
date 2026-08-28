@@ -39,6 +39,13 @@ public:
 	/** Item bounding size on belts (uu). Items keep at least this much gap; visual item size must match it. */
 	static constexpr float BeltItemSize = 24.f;
 
+	/** Travel speed of items on every belt (uu/s). Authoritative constant for
+	 *  the whole pipeline: Connect/RestoreLinks initialize FBeltState::Speed
+	 *  from it, and M_BeltArrows' panner speed derives from it (speed =
+	 *  BeltSpeedUU / 32, one 32uu chevron cell per second — see
+	 *  make_pixel_material.py). Keep the SimTypes.h struct defaults in sync. */
+	static constexpr float BeltSpeedUU = 200.f;
+
 	/**
 	 * Creates a belt edge from A to B. The belt's Path is assembled as
 	 * { A's output port, ...Waypoints..., B's input port } — the endpoints
@@ -84,6 +91,14 @@ public:
 	FVector2D EvalBeltPosition(const FBeltState& Belt, float Distance) const;
 
 	const TArray<FLink>& GetLinks() const { return Links; }
+
+	/**
+	 * Wholesale-replaces the item list of an existing belt (e.g. right after
+	 * Connect, to restore a snapshot's items). Items must be head-first
+	 * (descending Distance), as produced by the sim and saved snapshots.
+	 * Returns false if the belt edge does not exist.
+	 */
+	bool RestoreBeltItems(int32 From, int32 To, const TArray<FBeltItem>& Items);
 
 	/**
 	 * Monotonic version of the link set, bumped on every topology change

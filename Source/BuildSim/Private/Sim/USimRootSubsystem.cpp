@@ -3,6 +3,8 @@
 #include "Sim/UEconomySubsystem.h"
 #include "Sim/ULogisticsSubsystem.h"
 #include "Sim/UProgressionSubsystem.h"
+#include "Sim/UCurrencySubsystem.h"
+#include "Sim/UOreFieldSubsystem.h"
 #include "Sim/USimSaveGame.h"
 
 #include "Engine/GameInstance.h"
@@ -20,8 +22,10 @@ void USimRootSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Economy    = Collection.InitializeDependency<UEconomySubsystem>();
 	Logistics  = Collection.InitializeDependency<ULogisticsSubsystem>();
 	Progression = Collection.InitializeDependency<UProgressionSubsystem>();
+	Currency   = Collection.InitializeDependency<UCurrencySubsystem>();
+	OreField   = Collection.InitializeDependency<UOreFieldSubsystem>();
 
-	check(Buildings && Economy && Logistics && Progression);
+	check(Buildings && Economy && Logistics && Progression && Currency && OreField);
 
 	bInitialized = true;
 	bIsTicking = true;
@@ -82,6 +86,7 @@ void USimRootSubsystem::StepSimulation(float Dt)
 	if (Economy)     Economy->Tick(Dt);
 	if (Logistics)   Logistics->Tick(Dt);
 	if (Progression) Progression->Tick(Dt);
+	if (Currency)    Currency->TickFromSim(Dt);
 }
 
 void USimRootSubsystem::StepOnce()

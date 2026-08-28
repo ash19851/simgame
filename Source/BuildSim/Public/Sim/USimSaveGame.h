@@ -24,6 +24,10 @@ public:
 	UPROPERTY(SaveGame) TArray<FLink> Links;
 	UPROPERTY(SaveGame) TArray<FBeltSaveData> Belts;
 
+	//~ Resource economy (phase 16). 0 on legacy saves -> seeded with the
+	//~ starting balance on load.
+	UPROPERTY(SaveGame) int32 CurrencyBalance = 0;
+
 	//~ Progression (milestones unlock sets are recomputed from these on load)
 	UPROPERTY(SaveGame) TArray<FGameplayTag> CompletedMilestones;
 	UPROPERTY(SaveGame) bool bUnlockedAll = false;

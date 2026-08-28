@@ -68,6 +68,10 @@ public:
 	/** All registered milestone defs, indexed by tag. */
 	const TMap<FGameplayTag, TObjectPtr<UMilestoneDataAsset>>& GetMilestones() const { return MilestoneDefs; }
 
+	/** Chinese display name for an item tag (UI-facing; falls back to the
+	 *  tag's last segment for unknown tags). */
+	static FString GetItemDisplayName(FGameplayTag ItemTag);
+
 private:
 	UPROPERTY() TMap<FGameplayTag, TObjectPtr<UBuildingDataAsset>> BuildingDefs;
 	UPROPERTY() TMap<FGameplayTag, TObjectPtr<URecipeDataAsset>>  RecipeDefs;

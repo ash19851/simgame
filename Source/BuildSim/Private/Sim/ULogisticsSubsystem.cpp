@@ -87,7 +87,7 @@ bool ULogisticsSubsystem::Connect(int32 From, int32 To, const TArray<FVector2D>&
 	FBeltState State;
 	State.Path     = BuildBeltPath(From, To, Waypoints);
 	State.Length   = ComputePathLength(State.Path);
-	State.Speed    = 200.f;
+	State.Speed    = BeltSpeedUU;
 	State.ItemSize = BeltItemSize;
 	BeltStates.Add(Key, MoveTemp(State));
 
@@ -274,6 +274,16 @@ int32 ULogisticsSubsystem::PushItems(int32 From, FGameplayTag Item, int32 Count)
 	return Pushed;
 }
 
+bool ULogisticsSubsystem::RestoreBeltItems(int32 From, int32 To, const TArray<FBeltItem>& Items)
+{
+	FBeltState* Belt = FindBeltMut(From, To);
+	if (!Belt) return false;
+	// Snapshot items are already head-first (descending Distance); the next
+	// Tick's head-first pass re-validates ordering and gaps naturally.
+	Belt->Items = Items;
+	return true;
+}
+
 void ULogisticsSubsystem::Tick(float Dt)
 {
 	for (const FLink& L : Links)
@@ -433,7 +443,7 @@ void ULogisticsSubsystem::RestoreLinks(const TArray<FLink>& InLinks)
 		// saved paths are overwritten right after by LoadBeltSaveData.
 		State.Path     = BuildBeltPath(L.From, L.To, {});
 		State.Length   = ComputePathLength(State.Path);
-		State.Speed    = 200.f;
+		State.Speed    = BeltSpeedUU;
 		State.ItemSize = BeltItemSize;
 		BeltStates.Add(MakeKey(L.From, L.To), MoveTemp(State));
 	}
